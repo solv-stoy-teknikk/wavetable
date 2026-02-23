@@ -23,8 +23,8 @@ public:
         auto outer = getLocalBounds().toFloat();
 
         // Draw background
-        g.fillAll(juce::Colour(0xff1a1612));
-        g.setColour(juce::Colour(0xff241e18));
+        g.fillAll(juce::Colour(0xff141418));
+        g.setColour(juce::Colour(0xff1c1c22));
         g.fillRect(outer);
 
         // Graph area with enough inset so lines never kiss the border

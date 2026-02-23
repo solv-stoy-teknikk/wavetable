@@ -219,11 +219,11 @@ public:
         auto bounds = getLocalBounds().toFloat().reduced(2.0f);
 
         // Panel background
-        g.setColour(juce::Colour(0xff332d27).withAlpha(0.7f));
+        g.setColour(juce::Colour(0xff242428).withAlpha(0.7f));
         g.fillRoundedRectangle(bounds, 6.0f);
 
         // Thin border
-        g.setColour(juce::Colour(0xff524a40));
+        g.setColour(juce::Colour(0xff3c3c44));
         g.drawRoundedRectangle(bounds, 6.0f, 1.0f);
 
         // Coloured top bar
@@ -299,9 +299,9 @@ private:
         slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 44, 12);
         slider.setColour(juce::Slider::thumbColourId, colour);
         slider.setColour(juce::Slider::rotarySliderFillColourId, colour);
-        slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colours::darkgrey);
-        slider.setColour(juce::Slider::textBoxTextColourId, juce::Colours::white);
-        slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(0xff1e1a16));
+        slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xff363644));
+        slider.setColour(juce::Slider::textBoxTextColourId, juce::Colour(0xffc8c8d2));
+        slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(0xff141418));
     }
 
     void setupMiniLabel(juce::Label& lbl, const juce::String& text, juce::Colour colour)
@@ -320,7 +320,7 @@ private:
         {
             case 1:  return juce::Colour(0xff68b0a0); // muted teal (same as Op1)
             case 2:  return juce::Colour(0xff8878b0); // muted lavender (same as Op2)
-            default: return juce::Colour(0xffe0d8ce);
+            default: return juce::Colour(0xffc8c8d2);
         }
     }
 
@@ -365,9 +365,9 @@ public:
     void paint(juce::Graphics& g) override
     {
         auto bounds = getLocalBounds().toFloat().reduced(2.0f);
-        g.setColour(juce::Colour(0xff332d27).withAlpha(0.7f));
+        g.setColour(juce::Colour(0xff242428).withAlpha(0.7f));
         g.fillRoundedRectangle(bounds, 6.0f);
-        g.setColour(juce::Colour(0xff524a40));
+        g.setColour(juce::Colour(0xff3c3c44));
         g.drawRoundedRectangle(bounds, 6.0f, 1.0f);
 
         auto barHeight = 3.0f;
@@ -402,9 +402,9 @@ private:
         slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 44, 12);
         slider.setColour(juce::Slider::thumbColourId, colour);
         slider.setColour(juce::Slider::rotarySliderFillColourId, colour);
-        slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colours::darkgrey);
-        slider.setColour(juce::Slider::textBoxTextColourId, juce::Colours::white);
-        slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(0xff1e1a16));
+        slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xff363644));
+        slider.setColour(juce::Slider::textBoxTextColourId, juce::Colour(0xffc8c8d2));
+        slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(0xff141418));
     }
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(UnisonPanel)

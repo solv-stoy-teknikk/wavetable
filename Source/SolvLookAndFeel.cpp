@@ -25,34 +25,34 @@ SolvLookAndFeel::SolvLookAndFeel()
     powerButtonOn  = juce::ImageCache::getFromMemory(BinaryData::button_power_on_png,
                                                       BinaryData::button_power_on_pngSize);
 
-    // ── Colour scheme (vintage hardware) ─────────────────────────
-    auto creamText = juce::Colour(0xffe0d8ce);
+    // ── Colour scheme (desaturated dark-mode) ──────────────────────
+    auto coolText = juce::Colour(0xffc8c8d2);
 
-    setColour(juce::ResizableWindow::backgroundColourId, juce::Colour(0xff28231e));
-    setColour(juce::Label::textColourId, creamText);
+    setColour(juce::ResizableWindow::backgroundColourId, juce::Colour(0xff1a1a1e));
+    setColour(juce::Label::textColourId, coolText);
 
     // Slider text box
-    setColour(juce::Slider::textBoxTextColourId, creamText);
-    setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(0xff1e1a16));
-    setColour(juce::Slider::textBoxOutlineColourId, juce::Colour(0xff4a4238));
+    setColour(juce::Slider::textBoxTextColourId, coolText);
+    setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(0xff141418));
+    setColour(juce::Slider::textBoxOutlineColourId, juce::Colour(0xff363644));
 
     // Combo box
-    setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff201c18));
-    setColour(juce::ComboBox::textColourId, creamText);
-    setColour(juce::ComboBox::outlineColourId, juce::Colour(0xff504840));
-    setColour(juce::ComboBox::arrowColourId, creamText);
+    setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff1c1c22));
+    setColour(juce::ComboBox::textColourId, coolText);
+    setColour(juce::ComboBox::outlineColourId, juce::Colour(0xff3a3a46));
+    setColour(juce::ComboBox::arrowColourId, coolText);
 
     // PopupMenu
-    setColour(juce::PopupMenu::backgroundColourId, juce::Colour(0xff2a2520));
-    setColour(juce::PopupMenu::textColourId, creamText);
-    setColour(juce::PopupMenu::highlightedBackgroundColourId, juce::Colour(0xff484038));
+    setColour(juce::PopupMenu::backgroundColourId, juce::Colour(0xff222230));
+    setColour(juce::PopupMenu::textColourId, coolText);
+    setColour(juce::PopupMenu::highlightedBackgroundColourId, juce::Colour(0xff383852));
     setColour(juce::PopupMenu::highlightedTextColourId, juce::Colours::white);
 
     // TextButton
-    setColour(juce::TextButton::buttonColourId, juce::Colour(0xff3a3228));
-    setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xff504538));
-    setColour(juce::TextButton::textColourOffId, creamText);
-    setColour(juce::TextButton::textColourOnId, creamText);
+    setColour(juce::TextButton::buttonColourId, juce::Colour(0xff2c2c38));
+    setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xff3c3c50));
+    setColour(juce::TextButton::textColourOffId, coolText);
+    setColour(juce::TextButton::textColourOnId, coolText);
 }
 
 //==============================================================================
@@ -130,7 +130,7 @@ void SolvLookAndFeel::drawRotarySlider(juce::Graphics& g,
     else
     {
         // Fallback: dark circle
-        g.setColour(juce::Colour(0xff28231e));
+        g.setColour(juce::Colour(0xff1a1a1e));
         g.fillEllipse(rx, ry, rw, rw);
     }
 
@@ -139,7 +139,7 @@ void SolvLookAndFeel::drawRotarySlider(juce::Graphics& g,
     juce::Path backgroundArc;
     backgroundArc.addCentredArc(centreX, centreY, arcRadius, arcRadius,
                                 0.0f, rotaryStartAngle, rotaryEndAngle, true);
-    g.setColour(juce::Colour(0xff4a4238));
+    g.setColour(juce::Colour(0xff363644));
     g.strokePath(backgroundArc, juce::PathStrokeType(2.5f, juce::PathStrokeType::curved,
                                                       juce::PathStrokeType::rounded));
 
@@ -178,7 +178,7 @@ void SolvLookAndFeel::drawRotarySlider(juce::Graphics& g,
     g.fillPath(pointer);
 
     // ── Centre dot ──
-    g.setColour(juce::Colour(0xff4a4238));
+    g.setColour(juce::Colour(0xff363644));
     g.fillEllipse(centreX - 3.0f, centreY - 3.0f, 6.0f, 6.0f);
 }
 
@@ -197,7 +197,7 @@ void SolvLookAndFeel::drawLinearSlider(juce::Graphics& g,
         auto right = static_cast<float>(x + width);
 
         // Track background
-        g.setColour(juce::Colour(0xff4a4238));
+        g.setColour(juce::Colour(0xff363644));
         g.fillRoundedRectangle(left, trackY - trackHeight * 0.5f,
                                right - left, trackHeight, trackHeight * 0.5f);
 
@@ -331,7 +331,7 @@ void SolvLookAndFeel::drawToggleButton(juce::Graphics& g,
     auto cornerRadius = pillBounds.getHeight() * 0.5f;
 
     // Outline
-    g.setColour(isOn ? tickColour : juce::Colour(0xff504840));
+    g.setColour(isOn ? tickColour : juce::Colour(0xff3a3a46));
     g.drawRoundedRectangle(pillBounds, cornerRadius, 1.5f);
 
     // Fill when on

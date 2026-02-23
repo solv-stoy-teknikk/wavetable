@@ -23,7 +23,7 @@ public:
         auto bounds = getLocalBounds().toFloat();
 
         // Background
-        g.setColour(juce::Colour(0xff1a1612));
+        g.setColour(juce::Colour(0xff141418));
         g.fillRect(bounds);
 
         const float gap     = 2.0f;
@@ -37,7 +37,7 @@ public:
 
         // Tiny L / R labels
         g.setFont(juce::Font(juce::FontOptions(juce::jmin(10.0f, barH))));
-        g.setColour(juce::Colour(0xffe0d8ce));
+        g.setColour(juce::Colour(0xffc8c8d2));
         g.drawText("L", leftRow.removeFromLeft(labelW),  juce::Justification::centred, false);
         g.drawText("R", rightRow.removeFromLeft(labelW), juce::Justification::centred, false);
 
@@ -75,7 +75,7 @@ private:
         auto meterBounds = bounds.reduced(0, 1);
 
         // Background track
-        g.setColour(juce::Colour(0xff3a3228));
+        g.setColour(juce::Colour(0xff2c2c38));
         g.fillRect(meterBounds);
 
         if (level <= 0.0f) return;

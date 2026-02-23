@@ -5,10 +5,10 @@
 // Vintage colour constants
 namespace Vc
 {
-    static const auto bg          = juce::Colour(0xff28231e);
-    static const auto panel       = juce::Colour(0xff332d27);
-    static const auto border      = juce::Colour(0xff524a40);
-    static const auto cream       = juce::Colour(0xffe0d8ce);
+    static const auto bg          = juce::Colour(0xff1a1a1e);
+    static const auto panel       = juce::Colour(0xff242428);
+    static const auto border      = juce::Colour(0xff3c3c44);
+    static const auto cream       = juce::Colour(0xffc8c8d2);
     static const auto amber       = juce::Colour(0xffb89060);
     static const auto sage        = juce::Colour(0xff80a070);
     static const auto mauve       = juce::Colour(0xffa07080);
@@ -437,7 +437,7 @@ void SolvAudioProcessorEditor::setupGUI()
         slider->setName(name);
         slider->setColour(juce::Slider::thumbColourId, colour);
         slider->setColour(juce::Slider::rotarySliderFillColourId, colour);
-        slider->setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colours::darkgrey);
+        slider->setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xff363644));
         addAndMakeVisible(*slider);
     };
 
