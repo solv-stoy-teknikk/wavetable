@@ -341,7 +341,6 @@ void MainComponent::resized()
     // Oscillators (28%) - 2 osc panels + unison panel
     auto opArea = area.removeFromTop(static_cast<int>(th * 0.28f)).reduced(4);
     int oscW = opArea.getWidth() * 2 / 5;
-    int uniW = opArea.getWidth() - 2 * oscW;
     for (size_t i = 0; i < 2; ++i)
         if (oscPanels[i])
             oscPanels[i]->setBounds(opArea.removeFromLeft(oscW));
@@ -536,6 +535,8 @@ void MainComponent::timerCallback()
     if (lfoNoteLengthBox) lfoNoteLengthBox->setVisible(lSync);
 
     updateParameters();
+
+    synthEngine.flushIRIfDirty();
 
     if (levelMeter)
         levelMeter->setLevels(leftLevel.load(std::memory_order_relaxed),

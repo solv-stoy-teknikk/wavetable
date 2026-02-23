@@ -5,6 +5,132 @@
 
 //==============================================================================
 /**
+    Analog oscilloscope-style waveform display.
+    Renders the current (possibly morphed) wavetable with phosphor-green glow.
+*/
+class WaveDisplay : public juce::Component
+{
+public:
+    WaveDisplay()
+    {
+        setInterceptsMouseClicks(false, false);
+        WavetableData::initialise();
+    }
+
+    void setShapeA(WavetableData::Shape s) { if (shapeA != s) { shapeA = s; repaint(); } }
+    void setShapeB(WavetableData::Shape s) { if (shapeB != s) { shapeB = s; repaint(); } }
+    void setMorph (float m)
+    {
+        float clamped = juce::jlimit(0.0f, 1.0f, m);
+        if (std::abs(clamped - morph) > 0.005f) { morph = clamped; repaint(); }
+    }
+
+    void paint(juce::Graphics& g) override
+    {
+        auto bounds = getLocalBounds().toFloat();
+        const float w = bounds.getWidth();
+        const float h = bounds.getHeight();
+        const float cx = bounds.getCentreX();
+        const float cy = bounds.getCentreY();
+
+        // ── CRT body / screen ──
+        const float bezel = 2.0f;
+        auto screenRect = bounds.reduced(bezel);
+
+        // Dark screen background with a slight green tint
+        g.setColour(juce::Colour(0xff0b100c));
+        g.fillRoundedRectangle(screenRect, 4.0f);
+
+        // Subtle scanlines (every 3 px)
+        g.setColour(juce::Colour(0x10000000));
+        for (float y = screenRect.getY(); y < screenRect.getBottom(); y += 3.0f)
+            g.fillRect(screenRect.getX(), y, screenRect.getWidth(), 1.0f);
+
+        // Subtle radial vignette (paint dark edges)
+        {
+            juce::ColourGradient vig(juce::Colours::transparentBlack, cx, cy,
+                                     juce::Colour(0x60000000), bounds.getX(), bounds.getY(), true);
+            g.setGradientFill(vig);
+            g.fillRoundedRectangle(screenRect, 4.0f);
+        }
+
+        // Thin bezel ring
+        g.setColour(juce::Colour(0xff3a3a38));
+        g.drawRoundedRectangle(bounds.reduced(1.0f), 4.0f, 1.5f);
+
+        // ── Sample the (possibly morphed) wavetable ──
+        const auto& tableA = WavetableData::getTable(shapeA);
+        const auto& tableB = WavetableData::getTable(shapeB);
+        const int   tsz    = WavetableData::getTableSize();
+        const int   numPts = juce::jmin(static_cast<int>(w), 256);
+        if (numPts < 2) return;
+
+        // Build waveform path – sample one full cycle
+        auto makeWavePath = [&](float thickness) -> juce::Path
+        {
+            juce::Path p;
+            const float margin = bezel + 3.0f;
+            const float drawW  = w - margin * 2.0f;
+            const float drawH  = h - margin * 2.0f;
+            const float midY   = margin + drawH * 0.5f;
+
+            for (int pt = 0; pt < numPts; ++pt)
+            {
+                float tNorm   = static_cast<float>(pt) / static_cast<float>(numPts - 1);
+                float tableIdx = tNorm * static_cast<float>(tsz - 1);
+                int   idx0    = static_cast<int>(tableIdx) % tsz;
+                int   idx1    = (idx0 + 1) % tsz;
+                float frac    = tableIdx - std::floor(tableIdx);
+
+                float sA = tableA[static_cast<size_t>(idx0)] * (1.0f - frac)
+                         + tableA[static_cast<size_t>(idx1)] * frac;
+                float sB = tableB[static_cast<size_t>(idx0)] * (1.0f - frac)
+                         + tableB[static_cast<size_t>(idx1)] * frac;
+                float s  = sA * (1.0f - morph) + sB * morph;
+
+                float px = margin + tNorm * drawW;
+                float py = midY - s * drawH * 0.45f; // 45% of half-height headroom
+
+                if (pt == 0) p.startNewSubPath(px, py);
+                else         p.lineTo(px, py);
+            }
+            return p;
+        };
+
+        // Glow pass (wide, dim, blurred illusion via multiple alpha strokes)
+        const juce::Colour phosphorGlow(0x28a8ff60);
+        const juce::Colour phosphorMid (0x60c8ff80);
+        const juce::Colour phosphorBeam(0xffe0ffb0);
+
+        g.saveState();
+        g.reduceClipRegion(screenRect.toNearestIntEdges());
+
+        auto glowPath = makeWavePath(6.0f);
+        g.setColour(phosphorGlow);
+        g.strokePath(glowPath, juce::PathStrokeType(6.0f, juce::PathStrokeType::curved,
+                                                     juce::PathStrokeType::rounded));
+        g.setColour(phosphorMid);
+        g.strokePath(glowPath, juce::PathStrokeType(3.0f, juce::PathStrokeType::curved,
+                                                     juce::PathStrokeType::rounded));
+
+        // Bright beam
+        g.setColour(phosphorBeam);
+        g.strokePath(glowPath, juce::PathStrokeType(1.0f, juce::PathStrokeType::curved,
+                                                     juce::PathStrokeType::rounded));
+
+        g.restoreState();
+    }
+
+private:
+    WavetableData::Shape shapeA = WavetableData::Shape::Saw;
+    WavetableData::Shape shapeB = WavetableData::Shape::Square;
+    float morph = 0.0f;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(WaveDisplay)
+};
+
+//==============================================================================
+/**
     Panel for one wavetable oscillator.
     Provides: Shape selector, Morph Target selector, Morph knob, Level knob,
     Ratio knob, and Detune knob. Styled to match the original OperatorPanel.
@@ -26,22 +152,43 @@ public:
         addAndMakeVisible(titleLabel);
 
         // ── Shape selector ──
+        setupMiniLabel(shapeLabel,     "WAVE",   accentColour);
+        setupMiniLabel(morphToLabel,   "\xe2\x86\x92 MORPH", accentColour.withAlpha(0.65f));
         for (int i = 0; i < WavetableData::getNumShapes(); ++i)
             shapeBox.addItem(WavetableData::shapeToString(static_cast<WavetableData::Shape>(i)), i + 1);
         shapeBox.setSelectedId(oscNumber == 1 ? 3 : 4); // Osc1=Saw, Osc2=Square default
+        addAndMakeVisible(shapeLabel);
         addAndMakeVisible(shapeBox);
 
         // ── Morph Target selector ──
         for (int i = 0; i < WavetableData::getNumShapes(); ++i)
             morphTargetBox.addItem(WavetableData::shapeToString(static_cast<WavetableData::Shape>(i)), i + 1);
         morphTargetBox.setSelectedId(oscNumber == 1 ? 4 : 1); // Osc1→Square, Osc2→Sine
+        addAndMakeVisible(morphToLabel);
         addAndMakeVisible(morphTargetBox);
+
+        // ── Wire waveDisplay to selectors / morph ──
+        shapeBox.onChange = [this]
+        {
+            int id = shapeBox.getSelectedId() - 1;
+            if (id >= 0) waveDisplay.setShapeA(static_cast<WavetableData::Shape>(id));
+        };
+        morphTargetBox.onChange = [this]
+        {
+            int id = morphTargetBox.getSelectedId() - 1;
+            if (id >= 0) waveDisplay.setShapeB(static_cast<WavetableData::Shape>(id));
+        };
+        // Seed initial shapes from default selections
+        waveDisplay.setShapeA(static_cast<WavetableData::Shape>(shapeBox.getSelectedId() - 1));
+        waveDisplay.setShapeB(static_cast<WavetableData::Shape>(morphTargetBox.getSelectedId() - 1));
+        addAndMakeVisible(waveDisplay);
 
         // ── Morph knob ──
         setupRotarySlider(morphSlider, accentColour.brighter(0.2f));
         morphSlider.setRange(0.0, 1.0, 0.01);
         morphSlider.setValue(0.0);
         morphSlider.setName("Morph");
+        morphSlider.onValueChange = [this] { waveDisplay.setMorph(static_cast<float>(morphSlider.getValue())); };
         addAndMakeVisible(morphSlider);
 
         // ── Level knob ──
@@ -94,6 +241,17 @@ public:
         // Title at top
         titleLabel.setBounds(area.removeFromTop(juce::jmax(14, area.getHeight() / 10)));
 
+        // Waveform display (phosphor oscilloscope)
+        int dispH = juce::jmax(30, juce::jmin(50, area.getHeight() / 4));
+        waveDisplay.setBounds(area.removeFromTop(dispH).reduced(2, 1));
+
+        // Shape selector label row
+        int labelH = juce::jmax(11, juce::jmin(14, area.getHeight() / 8));
+        auto labelRow = area.removeFromTop(labelH);
+        int halfLabel = labelRow.getWidth() / 2;
+        shapeLabel.setBounds(labelRow.removeFromLeft(halfLabel).reduced(2, 0));
+        morphToLabel.setBounds(labelRow.reduced(2, 0));
+
         // Shape selectors row
         auto selectorRow = area.removeFromTop(juce::jmax(20, area.getHeight() / 6));
         int halfSel = selectorRow.getWidth() / 2;
@@ -124,7 +282,10 @@ public:
 private:
     int oscNumber;
 
+    WaveDisplay    waveDisplay;
     juce::Label    titleLabel;
+    juce::Label    shapeLabel;
+    juce::Label    morphToLabel;
     juce::ComboBox shapeBox;
     juce::ComboBox morphTargetBox;
     juce::Slider   morphSlider;

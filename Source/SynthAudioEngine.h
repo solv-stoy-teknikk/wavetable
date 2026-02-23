@@ -106,6 +106,11 @@ public:
         delayR.prepare(spec);
         
         currentSampleRate = spec.sampleRate;
+
+        // Pre-allocate dry buffer so processBlock doesn't allocate on audio thread
+        dryBuffer.setSize(static_cast<int>(spec.numChannels),
+                          static_cast<int>(spec.maximumBlockSize));
+
         isPrepared = true;
         convolution.prepare(spec);
         regenerateIR();
@@ -132,9 +137,11 @@ public:
         // Process through convolution reverb
         if (reverbEnabled)
         {
-            // Save dry signal
-            juce::AudioBuffer<float> dryBuffer;
-            dryBuffer.makeCopyOf(buffer);
+            // Copy dry signal into pre-allocated buffer (no allocation)
+            const int numSamples = buffer.getNumSamples();
+            const int numChannels = juce::jmin(buffer.getNumChannels(), dryBuffer.getNumChannels());
+            for (int ch = 0; ch < numChannels; ++ch)
+                dryBuffer.copyFrom(ch, 0, buffer, ch, 0, numSamples);
             
             // Process convolution (100% wet)
             juce::dsp::AudioBlock<float> block(buffer);
@@ -142,12 +149,12 @@ public:
             convolution.process(context);
             
             // Mix wet/dry properly
-            for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+            for (int ch = 0; ch < numChannels; ++ch)
             {
                 auto* wetChannel = buffer.getWritePointer(ch);
                 auto* dryChannel = dryBuffer.getReadPointer(ch);
                 
-                for (int i = 0; i < buffer.getNumSamples(); ++i)
+                for (int i = 0; i < numSamples; ++i)
                     wetChannel[i] = dryChannel[i] * (1.0f - reverbMix) + wetChannel[i] * reverbMix;
             }
         }
@@ -244,23 +251,49 @@ public:
     
     void setReverbRoomSize(float v)
     {
-        reverbRoomSize = juce::jlimit(0.0f, 1.0f, v);
-        regenerateIR();
+        float clamped = juce::jlimit(0.0f, 1.0f, v);
+        if (std::abs(clamped - reverbRoomSize) > 0.005f)
+        {
+            reverbRoomSize = clamped;
+            irDirty = true;
+        }
     }
     void setReverbDamping(float v)
     {
-        reverbDamping = juce::jlimit(0.0f, 1.0f, v);
-        regenerateIR();
+        float clamped = juce::jlimit(0.0f, 1.0f, v);
+        if (std::abs(clamped - reverbDamping) > 0.005f)
+        {
+            reverbDamping = clamped;
+            irDirty = true;
+        }
     }
     void setReverbEarlyReflections(float v)
     {
-        reverbEarlyReflections = juce::jlimit(0.0f, 1.0f, v);
-        regenerateIR();
+        float clamped = juce::jlimit(0.0f, 1.0f, v);
+        if (std::abs(clamped - reverbEarlyReflections) > 0.005f)
+        {
+            reverbEarlyReflections = clamped;
+            irDirty = true;
+        }
     }
     void setReverbDecayTime(float v)
     {
-        reverbDecayTime = juce::jlimit(0.5f, 8.0f, v);
-        regenerateIR();
+        float clamped = juce::jlimit(0.5f, 8.0f, v);
+        if (std::abs(clamped - reverbDecayTime) > 0.01f)
+        {
+            reverbDecayTime = clamped;
+            irDirty = true;
+        }
+    }
+
+    // Call once per timer tick (message thread) to commit deferred IR rebuilds
+    void flushIRIfDirty()
+    {
+        if (irDirty)
+        {
+            irDirty = false;
+            regenerateIR();
+        }
     }
 
 private:
@@ -284,12 +317,16 @@ private:
         {
             auto* channel = impulseResponse.getWritePointer(ch);
 
-            // Early reflections
+            // Early reflections (amplitude decays with position for natural sound)
             for (int i = 0; i < numEarly; ++i)
             {
                 int pos = earlyOffset + (earlyRange > 0 ? random.nextInt(earlyRange) : 0);
                 if (pos < irLength)
-                    channel[pos] = (random.nextFloat() - 0.5f) * earlyAmp;
+                {
+                    float t = static_cast<float>(pos) / static_cast<float>(irLength);
+                    float amp = earlyAmp * std::exp(-t * 5.0f);
+                    channel[pos] = (random.nextFloat() - 0.5f) * 2.0f * amp;
+                }
             }
 
             // Diffuse tail
@@ -318,9 +355,11 @@ private:
     AnalogDelay delayL, delayR;
     juce::dsp::Convolution convolution;
     juce::AudioBuffer<float> impulseResponse;
+    juce::AudioBuffer<float> dryBuffer;   // pre-allocated, no audio-thread alloc
 
     double currentSampleRate = 48000.0;
     bool   isPrepared        = false;
+    bool   irDirty           = false;
 
     bool  delayEnabled = false;
     bool  reverbEnabled = false;

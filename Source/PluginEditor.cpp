@@ -110,7 +110,6 @@ void SolvAudioProcessorEditor::resized()
     // Oscillators (28%) - 2 osc panels + unison panel
     auto opArea = area.removeFromTop(static_cast<int>(th * 0.28f)).reduced(4);
     int oscW = opArea.getWidth() * 2 / 5;
-    int uniW = opArea.getWidth() - 2 * oscW;
     for (size_t i = 0; i < 2; ++i)
         if (oscPanels[i])
             oscPanels[i]->setBounds(opArea.removeFromLeft(oscW));
@@ -305,6 +304,8 @@ void SolvAudioProcessorEditor::timerCallback()
     if (lfoNoteLengthBox) lfoNoteLengthBox->setVisible(lSync);
 
     updateParameters();
+
+    audioProcessor.getSynthEngine().flushIRIfDirty();
 
     if (adsrDisplay && attackSlider && decaySlider && sustainSlider && releaseSlider)
     {

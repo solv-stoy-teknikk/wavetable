@@ -44,6 +44,7 @@ public:
             case Shape::Digital:   return "Digital";
             case Shape::Warm:      return "Warm";
             case Shape::Harsh:     return "Harsh";
+            case Shape::NumShapes:
             default:               return "Sine";
         }
     }
@@ -156,6 +157,7 @@ private:
                 buildAdditive(table, [](int h) { return 1.0f / std::pow(static_cast<float>(h), 0.5f); }, 256);
                 break;
 
+            case Shape::NumShapes:
             default:
                 for (int i = 0; i < kTableSize; ++i)
                     table[static_cast<size_t>(i)] = std::sin(twoPi * static_cast<float>(i) / kTableSize);
