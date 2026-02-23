@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<JUCERPROJECT id="TJGr2T" name="solv" projectType="audioplug" useAppConfig="0"
+              addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1" version="0.0.1"
+              companyName="S&#248;lv Teknikk " companyCopyright="2026 &#169; s&#248;lv teknikk "
+              companyWebsite="https://github.com/solv-stoy-teknikk" companyEmail="support@nativeit.net"
+              bundleIdentifier="com.SolvTeknikk.solv" maxBinaryFileSize="20971520"
+              pluginFormats="buildVST3,buildLV2" pluginName="Sølv FM" pluginDesc="Sølv FM synthesizer"
+              pluginManufacturer="S&#248;lv Teknikk" pluginManufacturerCode="Solv"
+              pluginCode="Solv" pluginChannelConfigs="{0, 2}" pluginIsSynth="1"
+              pluginWantsMidiIn="1" pluginProducesMidiOut="1" pluginIsMidiEffectPlugin="0"
+              pluginEditorRequiresKeys="0" pluginAUExportPrefix="solvAU" aaxIdentifier="com.SolvTeknikk.solv"
+              pluginCharacteristicsValue="pluginIsSynth,pluginWantsMidiIn,pluginProducesMidiOut"
+              pluginAAXDisableBypass="0" pluginAAXDisableMultiMono="0" headerPath="Source/JUCE/modules">
+  <MAINGROUP id="JtgqcZ" name="solv">
+    <GROUP id="{1B98C3D3-D022-90A4-2674-CBEE898C1347}" name="Source">
+      <FILE id="W6hyY7" name="icon.png" compile="0" resource="1" file="Assets/icon.png"/>
+      <FILE id="fmv001" name="FMVoice.h" compile="0" resource="0" file="Source/FMVoice.h"/>
+      <FILE id="sae001" name="SynthAudioEngine.h" compile="0" resource="0"
+            file="Source/SynthAudioEngine.h"/>
+      <FILE id="skb001" name="SoftKeyboard.h" compile="0" resource="0" file="Source/SoftKeyboard.h"/>
+      <FILE id="plg001" name="PluginProcessor.h" compile="0" resource="0"
+            file="Source/PluginProcessor.h"/>
+      <FILE id="plg002" name="PluginProcessor.cpp" compile="1" resource="0"
+            file="Source/PluginProcessor.cpp"/>
+      <FILE id="plg003" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
+      <FILE id="plg004" name="PluginEditor.cpp" compile="1" resource="0"
+            file="Source/PluginEditor.cpp"/>
+      <FILE id="M7RcTy" name="Main.cpp" compile="1" resource="0" file="Source/Main.cpp"/>
+      <FILE id="TtSKMg" name="MainComponent.h" compile="0" resource="0" file="Source/MainComponent.h"/>
+      <FILE id="au3GXv" name="MainComponent.cpp" compile="1" resource="0"
+            file="Source/MainComponent.cpp"/>
+      <FILE id="slf001" name="SolvLookAndFeel.h" compile="0" resource="0"
+            file="Source/SolvLookAndFeel.h"/>
+      <FILE id="slf002" name="SolvLookAndFeel.cpp" compile="1" resource="0"
+            file="Source/SolvLookAndFeel.cpp"/>
+      <FILE id="opp001" name="OperatorPanel.h" compile="0" resource="0" file="Source/OperatorPanel.h"/>
+      <FILE id="adr001" name="ADSRDisplay.h" compile="0" resource="0" file="Source/ADSRDisplay.h"/>
+      <FILE id="lvm001" name="LevelMeter.h" compile="0" resource="0" file="Source/LevelMeter.h"/>
+      <FILE id="fnt001" name="ChakraPetch-Regular.ttf" compile="0" resource="1"
+            file="Assets/fonts/ChakraPetch-Regular.ttf"/>
+      <FILE id="fnt002" name="ChakraPetch-Bold.ttf" compile="0" resource="1"
+            file="Assets/fonts/ChakraPetch-Bold.ttf"/>
+      <FILE id="gfx001" name="knob_base.svg" compile="0" resource="1" file="Assets/graphics/knob_base.svg"/>
+      <FILE id="gfx002" name="logo.svg" compile="0" resource="1" file="Assets/graphics/logo.svg"/>
+      <FILE id="gfx003" name="panel_border.svg" compile="0" resource="1"
+            file="Assets/graphics/panel_border.svg"/>
+      <FILE id="gfx004" name="background_texture.png" compile="0" resource="1"
+            file="Assets/graphics/background_texture.png"/>
+      <FILE id="gfx005" name="button_power_off.png" compile="0" resource="1"
+            file="Assets/graphics/button_power_off.png"/>
+      <FILE id="gfx006" name="button_power_on.png" compile="0" resource="1"
+            file="Assets/graphics/button_power_on.png"/>
+    </GROUP>
+  </MAINGROUP>
+  <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_USE_FLAC="0" JUCE_IGNORE_VST3_MISMATCHED_PARAMETER_ID_WARNING="1"/>
+  <EXPORTFORMATS>
+    <LINUX_MAKE targetFolder="Builds/LinuxMakefile" buildVST3="1" buildLV2="1"
+                smallIcon="W6hyY7" bigIcon="W6hyY7">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="solv"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="solv" recommendedWarnings="GCC"
+                       linuxArchitecture="" vst3BinaryLocation="${HOME}/.vst3" lv2BinaryLocation="${HOME}/.lv2"
+                       vstBinaryLocation="${HOME}/.vst" enablePluginBinaryCopyStep="0"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_dsp" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="../../../JUCE/modules"/>
+      </MODULEPATHS>
+    </LINUX_MAKE>
+    <VS2022 targetFolder="Builds/VisualStudio2022" buildVST3="1" buildLV2="1">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="solv" winArchitecture="x64"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="solv" winArchitecture="x64"
+                       optimisation="3" linkTimeOptimisation="1"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_dsp" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="../../../JUCE/modules"/>
+      </MODULEPATHS>
+    </VS2022>
+    <XCODE_MAC targetFolder="Builds/MacOSX" buildVST3="1" buildLV2="1"
+              smallIcon="W6hyY7" bigIcon="W6hyY7">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="solv"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="solv"
+                       macOSDeploymentTarget="12.0" optimisation="3"
+                       linkTimeOptimisation="1"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_dsp" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="Source/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="../../../JUCE/modules"/>
+      </MODULEPATHS>
+    </XCODE_MAC>
+  </EXPORTFORMATS>
+  <MODULES>
+    <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_devices" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_formats" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_plugin_client" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="1"/>
+    <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_processors_headless" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="1"/>
+    <MODULE id="juce_audio_utils" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_dsp" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_extra" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+  </MODULES>
+</JUCERPROJECT>
