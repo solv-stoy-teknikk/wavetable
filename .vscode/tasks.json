@@ -2,11 +2,46 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "CMake Configure (Debug)",
+			"label": "CMake Configure (Debug) – Win x64",
 			"type": "shell",
-			"command": "cmake -B build -DCMAKE_BUILD_TYPE=Debug",
+			"command": "cmake -B build -G \"Visual Studio 17 2022\" -A x64 -DCMAKE_BUILD_TYPE=Debug",
+			"problemMatcher": ["$msCompile"],
+			"group": "build",
+			"presentation": { "reveal": "always", "panel": "shared" }
+		},
+		{
+			"label": "CMake Configure (Release) – Win x64",
+			"type": "shell",
+			"command": "cmake -B build -G \"Visual Studio 17 2022\" -A x64 -DCMAKE_BUILD_TYPE=Release",
+			"problemMatcher": ["$msCompile"],
+			"group": "build",
+			"presentation": { "reveal": "always", "panel": "shared" }
+		},
+		{
+			"label": "CMake Build (Debug) – Win x64",
+			"type": "shell",
+			"command": "cmake --build build --config Debug --parallel",
+			"problemMatcher": ["$msCompile"],
+			"group": { "kind": "build", "isDefault": true },
+			"presentation": { "reveal": "always", "panel": "shared" },
+			"dependsOn": "CMake Configure (Debug) – Win x64"
+		},
+		{
+			"label": "CMake Build (Release) – Win x64",
+			"type": "shell",
+			"command": "cmake --build build --config Release --parallel",
+			"problemMatcher": ["$msCompile"],
+			"group": "build",
+			"presentation": { "reveal": "always", "panel": "shared" },
+			"dependsOn": "CMake Configure (Release) – Win x64"
+		},
+		{
+			"label": "CMake Clean",
+			"type": "shell",
+			"command": "cmake --build build --target clean",
 			"problemMatcher": [],
-			"group": "build"
+			"group": "build",
+			"presentation": { "reveal": "always", "panel": "shared" }
 		}
 	]
 }
