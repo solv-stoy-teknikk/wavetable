@@ -1,7 +1,7 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "FMVoice.h"
+#include "WavetableVoice.h"
 
 //==============================================================================
 // Analog-style delay with feedback and modulation
@@ -82,9 +82,9 @@ public:
     {
         // Add 8 voices to the synthesizer
         for (int i = 0; i < 8; ++i)
-            synth.addVoice(new FMVoice());
+            synth.addVoice(new WavetableVoice());
             
-        synth.addSound(new FMSound());
+        synth.addSound(new WavetableSound());
         
         // Pre-fill impulse response buffer (loaded into convolution on prepare())
         regenerateIR();
@@ -97,7 +97,7 @@ public:
         // Prepare each voice
         for (int i = 0; i < synth.getNumVoices(); ++i)
         {
-            if (auto* voice = dynamic_cast<FMVoice*>(synth.getVoice(i)))
+            if (auto* voice = dynamic_cast<WavetableVoice*>(synth.getVoice(i)))
                 voice->prepareToPlay(spec.sampleRate, static_cast<int>(spec.maximumBlockSize));
         }
         
@@ -172,17 +172,17 @@ public:
     }
     
     // Synth parameter access
-    void setVoiceParameter(int voiceIndex, const std::function<void(FMVoice*)>& func)
+    void setVoiceParameter(int voiceIndex, const std::function<void(WavetableVoice*)>& func)
     {
-        if (auto* voice = dynamic_cast<FMVoice*>(synth.getVoice(voiceIndex)))
+        if (auto* voice = dynamic_cast<WavetableVoice*>(synth.getVoice(voiceIndex)))
             func(voice);
     }
     
-    void setAllVoices(const std::function<void(FMVoice*)>& func)
+    void setAllVoices(const std::function<void(WavetableVoice*)>& func)
     {
         for (int i = 0; i < synth.getNumVoices(); ++i)
         {
-            if (auto* voice = dynamic_cast<FMVoice*>(synth.getVoice(i)))
+            if (auto* voice = dynamic_cast<WavetableVoice*>(synth.getVoice(i)))
                 func(voice);
         }
     }

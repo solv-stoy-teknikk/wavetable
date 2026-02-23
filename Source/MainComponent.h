@@ -6,7 +6,8 @@
 #include "SoftKeyboard.h"
 #include "ADSRDisplay.h"
 #include "LevelMeter.h"
-#include "OperatorPanel.h"
+#include "WavetablePanel.h"
+#include "WavetableVoice.h"
 #include "SolvLookAndFeel.h"
 #include "SolvLFO.h"
 #include "PresetManager.h"
@@ -61,8 +62,9 @@ private:
     std::unique_ptr<SoftKeyboard> softKeyboard;
     juce::AudioBuffer<float> audioBuffer;
 
-    // Operator panels
-    std::array<std::unique_ptr<OperatorPanel>, 4> operatorPanels;
+    // Wavetable oscillator panels
+    std::array<std::unique_ptr<WavetablePanel>, 2> oscPanels;
+    std::unique_ptr<UnisonPanel> unisonPanel;
 
     // Envelope
     std::unique_ptr<juce::Slider> attackSlider;

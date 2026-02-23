@@ -6,11 +6,11 @@
 #include "SoftKeyboard.h"
 #include "ADSRDisplay.h"
 #include "LevelMeter.h"
-#include "OperatorPanel.h"
+#include "WavetablePanel.h"
 #include "SolvLookAndFeel.h"
 #include "SolvLFO.h"
 #include "PresetManager.h"
-#include "FMVoice.h"
+#include "WavetableVoice.h"
 
 //==============================================================================
 class SolvAudioProcessorEditor : public juce::AudioProcessorEditor,
@@ -49,8 +49,9 @@ private:
     // Soft keyboard
     std::unique_ptr<SoftKeyboard> softKeyboard;
 
-    // Operator panels
-    std::array<std::unique_ptr<OperatorPanel>, 4> operatorPanels;
+    // Wavetable oscillator panels (replaces OperatorPanel)
+    std::array<std::unique_ptr<WavetablePanel>, 2> oscPanels;
+    std::unique_ptr<UnisonPanel> unisonPanel;
 
     // Envelope controls
     std::unique_ptr<juce::Slider> attackSlider;

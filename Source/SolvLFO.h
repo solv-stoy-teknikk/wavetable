@@ -26,10 +26,8 @@ inline juce::String lfoShapeToString(LFOShape s)
 enum class LFOTarget
 {
     None,
-    Op1Level, Op1Ratio, Op1ModIndex,
-    Op2Level, Op2Ratio, Op2ModIndex,
-    Op3Level, Op3Ratio, Op3ModIndex,
-    Op4Level, Op4Ratio, Op4ModIndex,
+    OscAMorph, OscALevel, OscARatio,
+    OscBMorph, OscBLevel, OscBRatio,
     FilterCutoff, FilterResonance,
     DelayTime, DelayFeedback, DelayMix,
     ReverbMix,
@@ -41,18 +39,12 @@ inline juce::String lfoTargetToString(LFOTarget t)
     switch (t)
     {
         case LFOTarget::None:            return "None";
-        case LFOTarget::Op1Level:        return "Op1 Level";
-        case LFOTarget::Op1Ratio:        return "Op1 Ratio";
-        case LFOTarget::Op1ModIndex:     return "Op1 Mod";
-        case LFOTarget::Op2Level:        return "Op2 Level";
-        case LFOTarget::Op2Ratio:        return "Op2 Ratio";
-        case LFOTarget::Op2ModIndex:     return "Op2 Mod";
-        case LFOTarget::Op3Level:        return "Op3 Level";
-        case LFOTarget::Op3Ratio:        return "Op3 Ratio";
-        case LFOTarget::Op3ModIndex:     return "Op3 Mod";
-        case LFOTarget::Op4Level:        return "Op4 Level";
-        case LFOTarget::Op4Ratio:        return "Op4 Ratio";
-        case LFOTarget::Op4ModIndex:     return "Op4 Mod";
+        case LFOTarget::OscAMorph:       return "Osc A Morph";
+        case LFOTarget::OscALevel:       return "Osc A Level";
+        case LFOTarget::OscARatio:       return "Osc A Ratio";
+        case LFOTarget::OscBMorph:       return "Osc B Morph";
+        case LFOTarget::OscBLevel:       return "Osc B Level";
+        case LFOTarget::OscBRatio:       return "Osc B Ratio";
         case LFOTarget::FilterCutoff:    return "Flt Cutoff";
         case LFOTarget::FilterResonance: return "Flt Reso";
         case LFOTarget::DelayTime:       return "Dly Time";

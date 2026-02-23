@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.22)
 
-project("Sølv FM" VERSION 0.0.1)
+project("Sølv Wavetable" VERSION 0.0.1)
 
 # ── JUCE ──────────────────────────────────────────────────────────────────────
 # Adjust this path if JUCE lives elsewhere on your machine.
-set(JUCE_PATH "$ENV{HOME}/opt/JUCE" CACHE PATH "Path to the JUCE root directory")
+set(JUCE_PATH "$ENV{HOME}/JUCE" CACHE PATH "Path to the JUCE root directory")
 add_subdirectory(${JUCE_PATH} ${CMAKE_BINARY_DIR}/JUCE)
 
 # ── Binary assets ─────────────────────────────────────────────────────────────
@@ -22,20 +22,20 @@ juce_add_binary_data(SolvAssets
 )
 
 # ── Plugin target ─────────────────────────────────────────────────────────────
-juce_add_plugin(solvfm_plugin
+juce_add_plugin(solvwt_plugin
     # Identity
     VERSION                     0.0.1
     COMPANY_NAME                "Sølv Teknikk"
     COMPANY_COPYRIGHT           "2026 © sølv teknikk"
     COMPANY_WEBSITE             "https://github.com/solv-stoy-teknikk"
     COMPANY_EMAIL               "support@nativeit.net"
-    BUNDLE_ID                   com.SolvTeknikk.solv
+    BUNDLE_ID                   com.SolvTeknikk.solvwt
 
     # Plugin metadata
-    PLUGIN_NAME                 "Sølv FM"
+    PLUGIN_NAME                 "Sølv Wavetable"
     PLUGIN_MANUFACTURER_CODE    Solv
-    PLUGIN_CODE                 Solv
-    PLUGIN_DESCRIPTION          "Sølv FM synthesizer"
+    PLUGIN_CODE                 SlWt
+    PLUGIN_DESCRIPTION          "Sølv Wavetable synthesizer"
 
     # I/O – synth: no audio inputs, stereo output
     IS_SYNTH                    TRUE
@@ -56,25 +56,25 @@ juce_add_plugin(solvfm_plugin
     ICON_SMALL                  Assets/icon.png
     ICON_BIG                    Assets/icon.png
 
-    AAX_IDENTIFIER              com.SolvTeknikk.solv
+    AAX_IDENTIFIER              com.SolvTeknikk.solvwt
 )
 
-juce_generate_juce_header(solvfm_plugin)
+juce_generate_juce_header(solvwt_plugin)
 
-target_sources(solvfm_plugin
+target_sources(solvwt_plugin
     PRIVATE
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
         Source/SolvLookAndFeel.cpp
 )
 
-target_include_directories(solvfm_plugin
+target_include_directories(solvwt_plugin
     PRIVATE
         Source
 )
-set_property(TARGET solvfm_plugin PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+set_property(TARGET solvwt_plugin PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
 
-target_compile_definitions(solvfm_plugin
+target_compile_definitions(solvwt_plugin
     PUBLIC
         JUCE_STRICT_REFCOUNTEDPOINTER=1
         JUCE_USE_FLAC=0
@@ -84,7 +84,7 @@ target_compile_definitions(solvfm_plugin
         JUCE_VST3_CAN_REPLACE_VST2=0
 )
 
-target_link_libraries(solvfm_plugin
+target_link_libraries(solvwt_plugin
     PRIVATE
         SolvAssets
         juce::juce_audio_basics
@@ -108,30 +108,30 @@ target_link_libraries(solvfm_plugin
 
 # ── Standalone application target ────────────────────────────────────────────
 # Builds the standalone JUCEApplication from Main.cpp / MainComponent.cpp.
-juce_add_gui_app(solvfm
+juce_add_gui_app(solvwt
     VERSION                     0.0.1
     COMPANY_NAME                "Sølv Teknikk"
-    BUNDLE_ID                   com.SolvTeknikk.solv.app
-    PRODUCT_NAME                "Sølv FM"
+    BUNDLE_ID                   com.SolvTeknikk.solvwt.app
+    PRODUCT_NAME                "Sølv Wavetable"
     ICON_SMALL                  Assets/icon.png
     ICON_BIG                    Assets/icon.png
 )
 
-target_sources(solvfm
+target_sources(solvwt
     PRIVATE
         Source/Main.cpp
         Source/MainComponent.cpp
         Source/SolvLookAndFeel.cpp
 )
 
-juce_generate_juce_header(solvfm)
+juce_generate_juce_header(solvwt)
 
-target_include_directories(solvfm
+target_include_directories(solvwt
     PRIVATE
         Source
 )
 
-target_compile_definitions(solvfm
+target_compile_definitions(solvwt
     PRIVATE
         JUCE_STRICT_REFCOUNTEDPOINTER=1
         JUCE_USE_FLAC=0
@@ -139,7 +139,7 @@ target_compile_definitions(solvfm
         JUCE_USE_CURL=0
 )
 
-target_link_libraries(solvfm
+target_link_libraries(solvwt
     PRIVATE
         SolvAssets
         juce::juce_audio_basics

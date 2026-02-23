@@ -27,7 +27,7 @@ SolvAudioProcessorEditor::SolvAudioProcessorEditor(SolvAudioProcessor& p)
     setResizable(false, false);
     setResizeLimits(600, 500, 1800, 1300);
     setupGUI();
-    setSize(900, 700);  // triggers resized() after all widgets exist
+    setSize(900, 700);
     startTimer(50);
 }
 
@@ -56,7 +56,7 @@ void SolvAudioProcessorEditor::paint(juce::Graphics& g)
         g.drawRoundedRectangle(x, y, w, h, 8.0f, 1.0f);
     };
 
-    // Operators (28%) — panels draw their own bg
+    // Oscillators (28%) - panels draw their own bg
     float opsH = th * 0.28f;
     curY += opsH;
     curY += gap;
@@ -69,9 +69,9 @@ void SolvAudioProcessorEditor::paint(juce::Graphics& g)
     curY += edH;
     curY += (float)gap;
 
-    // Filter, Reverb, LFO (20%) — consistent gap between every panel
+    // Filter, Reverb, LFO (20%)
     float frH   = th * 0.20f;
-    float avail = (float)(tw - 4 * gap);   // outer margins (x2) + 2 inter-panel gaps
+    float avail = (float)(tw - 4 * gap);
     int filtW_p = juce::jmax(60, (int)(avail / 7.0f));
     int lfoW_p  = (int)(avail / 3.0f);
     int revW_p  = (int)avail - filtW_p - lfoW_p;
@@ -107,12 +107,15 @@ void SolvAudioProcessorEditor::resized()
     if (titleLabel)
         titleLabel->setBounds(topArea);
 
-    // Operators (28%)
+    // Oscillators (28%) - 2 osc panels + unison panel
     auto opArea = area.removeFromTop(static_cast<int>(th * 0.28f)).reduced(4);
-    int opW = opArea.getWidth() / 4;
-    for (size_t i = 0; i < 4; ++i)
-        if (operatorPanels[i])
-            operatorPanels[i]->setBounds(opArea.removeFromLeft(opW));
+    int oscW = opArea.getWidth() * 2 / 5;
+    int uniW = opArea.getWidth() - 2 * oscW;
+    for (size_t i = 0; i < 2; ++i)
+        if (oscPanels[i])
+            oscPanels[i]->setBounds(opArea.removeFromLeft(oscW));
+    if (unisonPanel)
+        unisonPanel->setBounds(opArea);
 
     area.removeFromTop(gap);
 
@@ -171,21 +174,20 @@ void SolvAudioProcessorEditor::resized()
 
     // Filter, Reverb, LFO (20%)
     auto frlArea = area.removeFromTop(static_cast<int>(th * 0.20f)).reduced(gap);
-    int frlAvail = frlArea.getWidth() - 2 * gap;   // subtract 2 inter-panel gaps
+    int frlAvail = frlArea.getWidth() - 2 * gap;
     int filterW  = juce::jmax(60, frlAvail / 7);
     int lfoW     = frlAvail / 3;
     int reverbW  = frlAvail - filterW - lfoW;
 
-    // Filter (narrow vertical)
+    // Filter
     {
         auto fArea = frlArea.removeFromLeft(filterW).reduced(2, 0);
-        auto fFull = fArea; // full panel rect for absolute positioning
+        auto fFull = fArea;
         if (filterLabel) filterLabel->setBounds(fArea.removeFromTop(juce::jmax(12, fArea.getHeight() / 8)));
         {
             auto powerRow = fArea.removeFromTop(30).reduced(4, 2);
             if (filterEnableButton) filterEnableButton->setBounds(powerRow.removeFromLeft(30).withSizeKeepingCentre(28, 28));
         }
-        // Resonance at ~1/3 of panel height, Cutoff at ~2/3 (with extra height for value label)
         int panCX = fFull.getCentreX();
         int panY  = fFull.getY();
         int panH  = fFull.getHeight();
@@ -196,7 +198,7 @@ void SolvAudioProcessorEditor::resized()
     }
     frlArea.removeFromLeft(gap);
 
-    // Reverb (wider, 5 knobs)
+    // Reverb
     {
         auto rArea = frlArea.removeFromLeft(reverbW).reduced(2, 0);
         if (reverbLabel) reverbLabel->setBounds(rArea.removeFromTop(juce::jmax(12, rArea.getHeight() / 8)));
@@ -219,11 +221,9 @@ void SolvAudioProcessorEditor::resized()
         auto lArea = frlArea.reduced(2, 0);
         if (lfoLabel) lfoLabel->setBounds(lArea.removeFromTop(juce::jmax(12, lArea.getHeight() / 8)));
         {
-            // Power button + combos share the top row
             auto topRow = lArea.removeFromTop(30).reduced(4, 2);
             if (lfoEnableButton) lfoEnableButton->setBounds(topRow.removeFromLeft(30).withSizeKeepingCentre(28, 28));
-            topRow.removeFromLeft(4); // gap
-            // Combos occupy 75% of remaining row width (~25% narrower than full)
+            topRow.removeFromLeft(4);
             auto comboRow = topRow.removeFromLeft(static_cast<int>(topRow.getWidth() * 0.75f));
             if (lfoShapeBox)  lfoShapeBox->setBounds(comboRow.removeFromLeft(comboRow.getWidth() / 2).reduced(2, 1));
             if (lfoTargetBox) lfoTargetBox->setBounds(comboRow.reduced(2, 1));
@@ -265,9 +265,6 @@ void SolvAudioProcessorEditor::timerCallback()
         {
             if (s)
             {
-                // Modulate around the stored base position in proportional space.
-                // lfoVal is in [0.5 - 0.5*depth, 0.5 + 0.5*depth]; subtracting 0.5
-                // yields a bipolar offset already scaled by depth.
                 float bipolar = lfoVal - 0.5f;
                 float newNorm = juce::jlimit(0.0f, 1.0f, lfoBaseNorm + bipolar);
                 s->setValue(s->proportionOfLengthToValue(static_cast<double>(newNorm)),
@@ -277,18 +274,12 @@ void SolvAudioProcessorEditor::timerCallback()
 
         switch (lfo.getTarget())
         {
-            case LFOTarget::Op1Level:    applyLFO(&operatorPanels[0]->getLevelSlider()); break;
-            case LFOTarget::Op1Ratio:    applyLFO(&operatorPanels[0]->getRatioSlider()); break;
-            case LFOTarget::Op1ModIndex: applyLFO(&operatorPanels[0]->getModIndexSlider()); break;
-            case LFOTarget::Op2Level:    applyLFO(&operatorPanels[1]->getLevelSlider()); break;
-            case LFOTarget::Op2Ratio:    applyLFO(&operatorPanels[1]->getRatioSlider()); break;
-            case LFOTarget::Op2ModIndex: applyLFO(&operatorPanels[1]->getModIndexSlider()); break;
-            case LFOTarget::Op3Level:    applyLFO(&operatorPanels[2]->getLevelSlider()); break;
-            case LFOTarget::Op3Ratio:    applyLFO(&operatorPanels[2]->getRatioSlider()); break;
-            case LFOTarget::Op3ModIndex: applyLFO(&operatorPanels[2]->getModIndexSlider()); break;
-            case LFOTarget::Op4Level:    applyLFO(&operatorPanels[3]->getLevelSlider()); break;
-            case LFOTarget::Op4Ratio:    applyLFO(&operatorPanels[3]->getRatioSlider()); break;
-            case LFOTarget::Op4ModIndex: applyLFO(&operatorPanels[3]->getModIndexSlider()); break;
+            case LFOTarget::OscAMorph:       applyLFO(&oscPanels[0]->getMorphSlider()); break;
+            case LFOTarget::OscALevel:       applyLFO(&oscPanels[0]->getLevelSlider()); break;
+            case LFOTarget::OscARatio:       applyLFO(&oscPanels[0]->getRatioSlider()); break;
+            case LFOTarget::OscBMorph:       applyLFO(&oscPanels[1]->getMorphSlider()); break;
+            case LFOTarget::OscBLevel:       applyLFO(&oscPanels[1]->getLevelSlider()); break;
+            case LFOTarget::OscBRatio:       applyLFO(&oscPanels[1]->getRatioSlider()); break;
             case LFOTarget::FilterCutoff:    applyLFO(filterCutoffSlider.get()); break;
             case LFOTarget::FilterResonance: applyLFO(filterResSlider.get()); break;
             case LFOTarget::DelayTime:       applyLFO(delayTimeSlider.get()); break;
@@ -334,7 +325,7 @@ void SolvAudioProcessorEditor::setupGUI()
     auto creamText = Vc::cream;
 
     // Title
-    titleLabel = std::make_unique<juce::Label>("title", juce::CharPointer_UTF8("S\xc3\x98LV \xe2\x80\x94 FM Synthesizer"));
+    titleLabel = std::make_unique<juce::Label>("title", juce::CharPointer_UTF8("S\xc3\x98LV \xe2\x80\x94 Wavetable"));
     titleLabel->setFont(juce::Font(juce::FontOptions().withHeight(28.0f).withStyle("Bold")));
     titleLabel->setColour(juce::Label::textColourId, creamText);
     titleLabel->setColour(juce::Label::backgroundColourId, juce::Colours::transparentBlack);
@@ -372,14 +363,16 @@ void SolvAudioProcessorEditor::setupGUI()
     adsrDisplay = std::make_unique<ADSRDisplay>();
     addAndMakeVisible(*adsrDisplay);
 
-    // Operator panels
-    for (int i = 0; i < 4; ++i)
+    // Wavetable oscillator panels (2 oscillators + unison)
+    for (int i = 0; i < 2; ++i)
     {
-        operatorPanels[static_cast<size_t>(i)] = std::make_unique<OperatorPanel>(i + 1);
-        addAndMakeVisible(*operatorPanels[static_cast<size_t>(i)]);
+        oscPanels[static_cast<size_t>(i)] = std::make_unique<WavetablePanel>(i + 1);
+        addAndMakeVisible(*oscPanels[static_cast<size_t>(i)]);
     }
+    unisonPanel = std::make_unique<UnisonPanel>();
+    addAndMakeVisible(*unisonPanel);
 
-    // ── Envelope controls ──
+    // -- Envelope controls --
     envLabel = std::make_unique<juce::Label>("", "ENVELOPE");
     envLabel->setFont(juce::Font(juce::FontOptions().withHeight(18.0f).withStyle("Bold")));
     envLabel->setColour(juce::Label::textColourId, Vc::amber);
@@ -423,7 +416,7 @@ void SolvAudioProcessorEditor::setupGUI()
     makeNoteLengthBox(decayNoteLengthBox);
     makeNoteLengthBox(releaseNoteLengthBox);
 
-    // ── Filter controls ──
+    // -- Filter controls --
     filterLabel = std::make_unique<juce::Label>("", "FILTER");
     filterLabel->setFont(juce::Font(juce::FontOptions().withHeight(18.0f).withStyle("Bold")));
     filterLabel->setColour(juce::Label::textColourId, Vc::sage);
@@ -457,7 +450,7 @@ void SolvAudioProcessorEditor::setupGUI()
     filterEnableButton->setColour(juce::ToggleButton::tickColourId, Vc::teal);
     addAndMakeVisible(*filterEnableButton);
 
-    // ── Delay controls ──
+    // -- Delay controls --
     delayLabel = std::make_unique<juce::Label>("", "ANALOG DELAY");
     delayLabel->setFont(juce::Font(juce::FontOptions().withHeight(18.0f).withStyle("Bold")));
     delayLabel->setColour(juce::Label::textColourId, Vc::mauve);
@@ -496,7 +489,7 @@ void SolvAudioProcessorEditor::setupGUI()
     };
     addAndMakeVisible(*delayNoteLengthBox);
 
-    // ── Reverb controls ──
+    // -- Reverb controls --
     reverbLabel = std::make_unique<juce::Label>("", "CONVOLUTION REVERB");
     reverbLabel->setFont(juce::Font(juce::FontOptions().withHeight(18.0f).withStyle("Bold")));
     reverbLabel->setColour(juce::Label::textColourId, Vc::steel);
@@ -520,7 +513,7 @@ void SolvAudioProcessorEditor::setupGUI()
     loadIRButton->onClick = [this] { showIRMenu(); };
     addAndMakeVisible(*loadIRButton);
 
-    // ── LFO controls ──
+    // -- LFO controls --
     lfoLabel = std::make_unique<juce::Label>("", "LFO");
     lfoLabel->setFont(juce::Font(juce::FontOptions().withHeight(18.0f).withStyle("Bold")));
     lfoLabel->setColour(juce::Label::textColourId, Vc::lfoAccent);
@@ -589,16 +582,46 @@ void SolvAudioProcessorEditor::updateParameters()
 
     bool envSync = envSyncButton && envSyncButton->getToggleState();
 
-    synthEngine.setAllVoices([&](FMVoice* voice)
+    synthEngine.setAllVoices([&](WavetableVoice* voice)
     {
-        for (int i = 0; i < 4; ++i)
+        // Oscillator A
         {
-            auto& panel = *operatorPanels[static_cast<size_t>(i)];
-            voice->setOperatorLevel(i, static_cast<float>(panel.getLevelSlider().getValue()));
-            voice->setOperatorRatio(i, static_cast<float>(panel.getRatioSlider().getValue()));
-            voice->setModulationIndex(i, static_cast<float>(panel.getModIndexSlider().getValue()));
+            auto& panel = *oscPanels[0];
+            int shapeIdx = panel.getShapeBox().getSelectedId() - 1;
+            int morphIdx = panel.getMorphTargetBox().getSelectedId() - 1;
+            if (shapeIdx >= 0)
+                voice->setOscAShape(static_cast<WavetableData::Shape>(shapeIdx));
+            if (morphIdx >= 0)
+                voice->setOscAMorphTarget(static_cast<WavetableData::Shape>(morphIdx));
+            voice->setOscAMorph(static_cast<float>(panel.getMorphSlider().getValue()));
+            voice->setOscALevel(static_cast<float>(panel.getLevelSlider().getValue()));
+            voice->setOscARatio(static_cast<float>(panel.getRatioSlider().getValue()));
+            voice->setOscADetune(static_cast<float>(panel.getDetuneSlider().getValue()));
         }
 
+        // Oscillator B
+        {
+            auto& panel = *oscPanels[1];
+            int shapeIdx = panel.getShapeBox().getSelectedId() - 1;
+            int morphIdx = panel.getMorphTargetBox().getSelectedId() - 1;
+            if (shapeIdx >= 0)
+                voice->setOscBShape(static_cast<WavetableData::Shape>(shapeIdx));
+            if (morphIdx >= 0)
+                voice->setOscBMorphTarget(static_cast<WavetableData::Shape>(morphIdx));
+            voice->setOscBMorph(static_cast<float>(panel.getMorphSlider().getValue()));
+            voice->setOscBLevel(static_cast<float>(panel.getLevelSlider().getValue()));
+            voice->setOscBRatio(static_cast<float>(panel.getRatioSlider().getValue()));
+            voice->setOscBDetune(static_cast<float>(panel.getDetuneSlider().getValue()));
+        }
+
+        // Unison
+        if (unisonPanel)
+        {
+            voice->setUnisonCount(static_cast<int>(unisonPanel->getVoicesSlider().getValue()));
+            voice->setUnisonSpread(static_cast<float>(unisonPanel->getSpreadSlider().getValue()));
+        }
+
+        // Envelope
         float a = static_cast<float>(attackSlider->getValue());
         float d = static_cast<float>(decaySlider->getValue());
         float s = static_cast<float>(sustainSlider->getValue());
@@ -616,6 +639,7 @@ void SolvAudioProcessorEditor::updateParameters()
 
         voice->setEnvelopeParams(a, d, s, r);
 
+        // Filter
         if (filterCutoffSlider && filterResSlider)
         {
             voice->setFilterCutoff(static_cast<float>(filterCutoffSlider->getValue()));
@@ -778,14 +802,27 @@ void SolvAudioProcessorEditor::loadPreset()
 juce::StringPairArray SolvAudioProcessorEditor::collectParameters()
 {
     juce::StringPairArray p;
-    for (int i = 0; i < 4; ++i)
+
+    // Oscillator panels
+    for (int i = 0; i < 2; ++i)
     {
-        auto& op = *operatorPanels[static_cast<size_t>(i)];
-        auto pre = "op" + juce::String(i + 1) + "_";
-        p.set(pre + "level", juce::String(op.getLevelSlider().getValue()));
-        p.set(pre + "ratio", juce::String(op.getRatioSlider().getValue()));
-        p.set(pre + "mod",   juce::String(op.getModIndexSlider().getValue()));
+        auto& osc = *oscPanels[static_cast<size_t>(i)];
+        auto pre = "osc" + juce::String(i + 1) + "_";
+        p.set(pre + "shape",       juce::String(osc.getShapeBox().getSelectedId()));
+        p.set(pre + "morphTarget", juce::String(osc.getMorphTargetBox().getSelectedId()));
+        p.set(pre + "morph",       juce::String(osc.getMorphSlider().getValue()));
+        p.set(pre + "level",       juce::String(osc.getLevelSlider().getValue()));
+        p.set(pre + "ratio",       juce::String(osc.getRatioSlider().getValue()));
+        p.set(pre + "detune",      juce::String(osc.getDetuneSlider().getValue()));
     }
+
+    // Unison
+    if (unisonPanel)
+    {
+        p.set("unisonVoices", juce::String(unisonPanel->getVoicesSlider().getValue()));
+        p.set("unisonSpread", juce::String(unisonPanel->getSpreadSlider().getValue()));
+    }
+
     p.set("attack",  juce::String(attackSlider->getValue()));
     p.set("decay",   juce::String(decaySlider->getValue()));
     p.set("sustain", juce::String(sustainSlider->getValue()));
@@ -821,14 +858,24 @@ void SolvAudioProcessorEditor::applyParameters(const juce::StringPairArray& p)
     auto getD = [&](const juce::String& k, double def) { return p.containsKey(k) ? p[k].getDoubleValue() : def; };
     auto getI = [&](const juce::String& k, int def)    { return p.containsKey(k) ? p[k].getIntValue() : def; };
 
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 2; ++i)
     {
-        auto& op = *operatorPanels[static_cast<size_t>(i)];
-        auto pre = "op" + juce::String(i + 1) + "_";
-        op.getLevelSlider().setValue(getD(pre + "level", op.getLevelSlider().getValue()), juce::sendNotification);
-        op.getRatioSlider().setValue(getD(pre + "ratio", op.getRatioSlider().getValue()), juce::sendNotification);
-        op.getModIndexSlider().setValue(getD(pre + "mod", op.getModIndexSlider().getValue()), juce::sendNotification);
+        auto& osc = *oscPanels[static_cast<size_t>(i)];
+        auto pre = "osc" + juce::String(i + 1) + "_";
+        osc.getShapeBox().setSelectedId(getI(pre + "shape", osc.getShapeBox().getSelectedId()), juce::sendNotification);
+        osc.getMorphTargetBox().setSelectedId(getI(pre + "morphTarget", osc.getMorphTargetBox().getSelectedId()), juce::sendNotification);
+        osc.getMorphSlider().setValue(getD(pre + "morph", osc.getMorphSlider().getValue()), juce::sendNotification);
+        osc.getLevelSlider().setValue(getD(pre + "level", osc.getLevelSlider().getValue()), juce::sendNotification);
+        osc.getRatioSlider().setValue(getD(pre + "ratio", osc.getRatioSlider().getValue()), juce::sendNotification);
+        osc.getDetuneSlider().setValue(getD(pre + "detune", osc.getDetuneSlider().getValue()), juce::sendNotification);
     }
+
+    if (unisonPanel)
+    {
+        unisonPanel->getVoicesSlider().setValue(getD("unisonVoices", 1.0), juce::sendNotification);
+        unisonPanel->getSpreadSlider().setValue(getD("unisonSpread", 20.0), juce::sendNotification);
+    }
+
     if (attackSlider)  attackSlider->setValue(getD("attack", attackSlider->getValue()), juce::sendNotification);
     if (decaySlider)   decaySlider->setValue(getD("decay", decaySlider->getValue()), juce::sendNotification);
     if (sustainSlider) sustainSlider->setValue(getD("sustain", sustainSlider->getValue()), juce::sendNotification);
@@ -864,18 +911,12 @@ void SolvAudioProcessorEditor::captureLFOBase()
     juce::Slider* s = nullptr;
     switch (lfo.getTarget())
     {
-        case LFOTarget::Op1Level:        s = &operatorPanels[0]->getLevelSlider();    break;
-        case LFOTarget::Op1Ratio:        s = &operatorPanels[0]->getRatioSlider();    break;
-        case LFOTarget::Op1ModIndex:     s = &operatorPanels[0]->getModIndexSlider(); break;
-        case LFOTarget::Op2Level:        s = &operatorPanels[1]->getLevelSlider();    break;
-        case LFOTarget::Op2Ratio:        s = &operatorPanels[1]->getRatioSlider();    break;
-        case LFOTarget::Op2ModIndex:     s = &operatorPanels[1]->getModIndexSlider(); break;
-        case LFOTarget::Op3Level:        s = &operatorPanels[2]->getLevelSlider();    break;
-        case LFOTarget::Op3Ratio:        s = &operatorPanels[2]->getRatioSlider();    break;
-        case LFOTarget::Op3ModIndex:     s = &operatorPanels[2]->getModIndexSlider(); break;
-        case LFOTarget::Op4Level:        s = &operatorPanels[3]->getLevelSlider();    break;
-        case LFOTarget::Op4Ratio:        s = &operatorPanels[3]->getRatioSlider();    break;
-        case LFOTarget::Op4ModIndex:     s = &operatorPanels[3]->getModIndexSlider(); break;
+        case LFOTarget::OscAMorph:       s = &oscPanels[0]->getMorphSlider(); break;
+        case LFOTarget::OscALevel:       s = &oscPanels[0]->getLevelSlider(); break;
+        case LFOTarget::OscARatio:       s = &oscPanels[0]->getRatioSlider(); break;
+        case LFOTarget::OscBMorph:       s = &oscPanels[1]->getMorphSlider(); break;
+        case LFOTarget::OscBLevel:       s = &oscPanels[1]->getLevelSlider(); break;
+        case LFOTarget::OscBRatio:       s = &oscPanels[1]->getRatioSlider(); break;
         case LFOTarget::FilterCutoff:    s = filterCutoffSlider.get(); break;
         case LFOTarget::FilterResonance: s = filterResSlider.get();    break;
         case LFOTarget::DelayTime:       s = delayTimeSlider.get();    break;
