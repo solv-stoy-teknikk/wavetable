@@ -304,6 +304,16 @@ private:
         slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(0xff1e1a16));
     }
 
+    void setupMiniLabel(juce::Label& lbl, const juce::String& text, juce::Colour colour)
+    {
+        lbl.setText(text, juce::dontSendNotification);
+        lbl.setFont(juce::Font(juce::FontOptions().withHeight(10.5f).withStyle("Bold")));
+        lbl.setColour(juce::Label::textColourId, colour);
+        lbl.setColour(juce::Label::backgroundColourId, juce::Colours::transparentBlack);
+        lbl.setJustificationType(juce::Justification::centredLeft);
+        lbl.setInterceptsMouseClicks(false, false);
+    }
+
     static juce::Colour getAccentColour(int osc)
     {
         switch (osc)
