@@ -40,8 +40,49 @@
 			"type": "shell",
 			"command": "cmake --build build --target clean",
 			"problemMatcher": [],
-			"group": "build",
-			"presentation": { "reveal": "always", "panel": "shared" }
+			"group": "build"
+		},
+		{
+			"label": "Build VST3",
+			"type": "shell",
+			"command": "make -C build solvwt_plugin_VST3 -j8 2>&1 | tail -20",
+			"group": "build"
+		},
+		{
+			"label": "Build VST3 Errors",
+			"type": "shell",
+			"command": "make -C build solvwt_plugin_VST3 -j8 2>&1 | grep -A3 'error:'",
+			"group": "build"
+		},
+		{
+			"label": "Build VST3 Editor Errors",
+			"type": "shell",
+			"command": "make -C build solvwt_plugin_VST3 2>&1 | grep 'PluginEditor' | head -30",
+			"group": "build"
+		},
+		{
+			"label": "Build VST3 Final",
+			"type": "shell",
+			"command": "make -C build solvwt_plugin_VST3 -j8 2>&1 | tail -12",
+			"group": "build"
+		},
+		{
+			"label": "Build VST3 Touch",
+			"type": "shell",
+			"command": "touch Source/PluginEditor.cpp && make -C build solvwt_plugin_VST3 -j8 2>&1 | tail -15",
+			"group": "build"
+		},
+		{
+			"label": "CMake Configure + Build",
+			"type": "shell",
+			"command": "cmake -B build -DCMAKE_BUILD_TYPE=Debug && make -C build solvwt_plugin_VST3 -j$(nproc) 2>&1 | tail -20",
+			"group": "build"
+		},
+		{
+			"label": "Build KB Map",
+			"type": "shell",
+			"command": "make -C build solvwt_plugin_VST3 -j8 2>&1 | tail -15",
+			"group": "build"
 		}
 	]
 }

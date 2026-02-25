@@ -101,9 +101,11 @@ void SolvAudioProcessorEditor::resized()
     if (bpmSlider)
         bpmSlider->setBounds(topArea.removeFromRight(juce::jmin(90, topArea.getWidth() / 5)).reduced(2));
     if (loadPresetButton)
-        loadPresetButton->setBounds(topArea.removeFromRight(60).reduced(2));
+        loadPresetButton->setBounds(topArea.removeFromRight(50).reduced(2));
     if (savePresetButton)
-        savePresetButton->setBounds(topArea.removeFromRight(60).reduced(2));
+        savePresetButton->setBounds(topArea.removeFromRight(50).reduced(2));
+    if (presetComboBox)
+        presetComboBox->setBounds(topArea.removeFromRight(juce::jmin(140, topArea.getWidth() / 3)).reduced(2));
     if (titleLabel)
         titleLabel->setBounds(topArea);
 
@@ -352,6 +354,33 @@ void SolvAudioProcessorEditor::setupGUI()
     loadPresetButton->onClick = [this] { loadPreset(); };
     addAndMakeVisible(*loadPresetButton);
 
+    // Factory preset dropdown
+    presetComboBox = std::make_unique<juce::ComboBox>("presets");
+    presetComboBox->addItem("--- Preset ---", 1);
+    {
+        auto names = BuiltInPresets::getNames();
+        for (int i = 0; i < names.size(); ++i)
+            presetComboBox->addItem(names[i], i + 2);   // IDs start at 2
+    }
+    presetComboBox->setSelectedId(1, juce::dontSendNotification);
+    presetComboBox->setTooltip("Select a factory preset");
+    presetComboBox->onChange = [this]
+    {
+        int id = presetComboBox->getSelectedId();
+        if (id >= 1000)
+        {
+            int idx = id - 1000;
+            if (idx < static_cast<int>(userPresetFiles.size()))
+                applyParameters(PresetManager::loadPreset(userPresetFiles[idx]));
+        }
+        else if (id >= 2)
+        {
+            applyParameters(BuiltInPresets::get(id - 2));   // 0-based index
+        }
+    };
+    addAndMakeVisible(*presetComboBox);
+    refreshUserPresetsInComboBox();
+
     // Level meter
     levelMeter = std::make_unique<LevelMeter>();
     addAndMakeVisible(*levelMeter);
@@ -491,7 +520,7 @@ void SolvAudioProcessorEditor::setupGUI()
     addAndMakeVisible(*delayNoteLengthBox);
 
     // -- Reverb controls --
-    reverbLabel = std::make_unique<juce::Label>("", "CONVOLUTION REVERB");
+    reverbLabel = std::make_unique<juce::Label>("", "REVERB");
     reverbLabel->setFont(juce::Font(juce::FontOptions().withHeight(18.0f).withStyle("Bold")));
     reverbLabel->setColour(juce::Label::textColourId, Vc::steel);
     reverbLabel->setColour(juce::Label::backgroundColourId, juce::Colours::transparentBlack);
@@ -501,7 +530,7 @@ void SolvAudioProcessorEditor::setupGUI()
     setupRotarySlider(reverbMixSlider,        0.0, 1.0, 0.01, 0.3,  "",   "Reverb Mix",    Vc::steel);
     setupRotarySlider(reverbRoomSizeSlider,    0.0, 1.0, 0.01, 0.5,  "",   "Room Size",     Vc::steel);
     setupRotarySlider(reverbDampingSlider,     0.0, 1.0, 0.01, 0.5,  "",   "Damping",       Vc::steel);
-    setupRotarySlider(reverbEarlyReflSlider,   0.0, 1.0, 0.01, 0.5,  "",   "Early Refl",  Vc::steel);
+    setupRotarySlider(reverbEarlyReflSlider,   0.0, 1.0, 0.01, 0.5,  "",   "Width",  Vc::steel);
     setupRotarySlider(reverbDecayTimeSlider,   0.5, 8.0, 0.01, 1.5,  " s", "Decay Time",    Vc::steel);
 
     reverbEnableButton = std::make_unique<juce::ToggleButton>("");
@@ -783,8 +812,53 @@ void SolvAudioProcessorEditor::savePreset()
         {
             auto f = file.hasFileExtension(".xml") ? file : file.withFileExtension(".xml");
             PresetManager::savePreset(f, collectParameters());
+            refreshUserPresetsInComboBox();
         }
     });
+}
+
+void SolvAudioProcessorEditor::refreshUserPresetsInComboBox()
+{
+    if (!presetComboBox) return;
+
+    const int prevId = presetComboBox->getSelectedId();
+
+    presetComboBox->clear(juce::dontSendNotification);
+    presetComboBox->addItem("--- Preset ---", 1);
+    presetComboBox->addSectionHeading("Factory");
+
+    auto factoryNames = BuiltInPresets::getNames();
+    for (int i = 0; i < factoryNames.size(); ++i)
+        presetComboBox->addItem(factoryNames[i], i + 2);
+
+    // Scan user presets folder
+    userPresetFiles.clear();
+    juce::Array<juce::File> found;
+    PresetManager::getPresetsDirectory().findChildFiles(
+        found, juce::File::findFiles, false, "*.xml");
+
+    // Sort alphabetically by file name
+    for (int i = 0; i < found.size() - 1; ++i)
+        for (int j = i + 1; j < found.size(); ++j)
+            if (found[i].getFileName().compareIgnoreCase(found[j].getFileName()) > 0)
+                found.swap(i, j);
+
+    if (found.size() > 0)
+    {
+        presetComboBox->addSeparator();
+        presetComboBox->addSectionHeading("My Presets");
+        for (int i = 0; i < found.size(); ++i)
+        {
+            userPresetFiles.push_back(found[i]);
+            presetComboBox->addItem(found[i].getFileNameWithoutExtension(), 1000 + i);
+        }
+    }
+
+    // Restore selection if still valid, otherwise reset to the header item
+    if (prevId >= 1 && presetComboBox->indexOfItemId(prevId) >= 0)
+        presetComboBox->setSelectedId(prevId, juce::dontSendNotification);
+    else
+        presetComboBox->setSelectedId(1, juce::dontSendNotification);
 }
 
 void SolvAudioProcessorEditor::loadPreset()
@@ -796,7 +870,11 @@ void SolvAudioProcessorEditor::loadPreset()
     {
         auto file = chooser.getResult();
         if (file.existsAsFile())
+        {
             applyParameters(PresetManager::loadPreset(file));
+            if (presetComboBox)
+                presetComboBox->setSelectedId(1, juce::dontSendNotification);
+        }
     });
 }
 

@@ -38,6 +38,7 @@ private:
     // Presets
     void savePreset();
     void loadPreset();
+    void refreshUserPresetsInComboBox();
     juce::StringPairArray collectParameters();
     void applyParameters(const juce::StringPairArray& params);
 
@@ -110,10 +111,12 @@ private:
     std::unique_ptr<juce::Slider> bpmSlider;
     std::unique_ptr<juce::TextButton> savePresetButton;
     std::unique_ptr<juce::TextButton> loadPresetButton;
+    std::unique_ptr<juce::ComboBox> presetComboBox;
 
     // File chooser for IR / presets
     std::unique_ptr<juce::FileChooser> fileChooser;
     std::map<int, juce::File> irFileMap;
+    std::vector<juce::File> userPresetFiles;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SolvAudioProcessorEditor)
 };
