@@ -1,151 +1,149 @@
-# SOLVAdductive FM Synthesizer - Plugin Configuration Guide
+# Sølv Wavetable – Plugin Guide
 
-## ✅ Completed Features
+## Features Overview
 
-### 1. **Soft Keyboard**
-- Custom 3-octave virtual keyboard (C2-C5, 37 keys)
-- Mouse control: Click and drag to play notes
-- Computer keyboard support: Keys `awsedftgyhujkolp;'` map to notes
-- Visual feedback with color-coded pressed keys
-- Integrated with MIDI keyboard state
+### Oscillators
 
-### 2. **Project Configuration for Plugin Support**
-The `.jucer` file has been updated with:
-- Project type changed from `guiapp` to `audioplug`
-- Plugin metadata configured:
-  - Plugin Name: "SOLV FM Synth"
-  - Plugin Type: Synth (MIDI instrument)
-  - Accepts MIDI: Yes
-  - Plugin formats: VST, VST3, LV2, Standalone
-- Added required modules:
-  - `juce_audio_plugin_client`
-  - `juce_audio_processors`
-  - `juce_audio_utils`
+Two independent wavetable oscillators (Osc A and Osc B), each with:
 
-### 3. **Plugin Source Files Created**
-- `PluginProcessor.h/cpp` - Audio processor for plugin hosting
-- `PluginEditor.h` - Plugin GUI editor (header complete)
-- GUI setup code ready to be finalized
+| Parameter | Description |
+|---|---|
+| Shape | Primary wavetable: Sine, Triangle, Saw, Square, Pulse 25%, Super Saw, Organ, Digital, Warm, Harsh |
+| Morph Target | Secondary wavetable to interpolate towards |
+| Morph | Blend position between Shape and Morph Target (0–1) |
+| Level | Oscillator output amplitude |
+| Ratio | Frequency multiplier relative to the played note |
+| Detune | Fine detune in cents |
 
-##Enabling Plugin Support in Carla
+### Unison
 
-### Method 1: Using Projucer (Recommended)
+- **Voice count** — 1 to 7 stacked unison voices per oscillator
+- **Spread** — symmetric detune spread in cents across unison voices
 
-1. **Open the Project in Projucer:**
-   ```bash
-   Projucer solv.jucer
-   ```
+### Envelope (ADSR)
 
-2. **Verify Plugin Settings:**
-   - Ensure project type is "Audio Plug-In"
-   - Check plugin formats include: VST, VST3, LV2,Standalone
-   - Confirm MIDI input is enabled
+Per-voice amplitude envelope with Attack, Decay, Sustain, and Release. All four stages can optionally be locked to DAW-tempo note lengths.
 
-3. **Save and Re-export:**
-   - Save the project (Cmd+S / Ctrl+S)
-   - Click "Save Project and Open in IDE..."
-   - This will regenerate the Makefile with plugin targets
+### Filter
 
-4. **Build Plugin Formats:**
-   ```bash
-   cd Builds/LinuxMakefile
-   make CONFIG=Release -j$(nproc)
-   ```
+State-variable lowpass filter per voice:
 
-### Method 2: Manual Build Configuration
+- **Cutoff** — filter frequency
+- **Resonance** — filter Q
+- **Enable** toggle
 
-If Projucer isn't available, you can manually configure the plugin build:
+### LFO
 
-1. **Install Plugin Headers:**
-   ```bash
-   sudo apt-get install lv2-dev vst-sdk
-   ```
+Single LFO with:
 
-2. **The build system needs to be regenerated** to include:
-   - VST/VST3 wrapper compilation
-   - LV2 bundle creation
-   - Plugin manifest files
+| Parameter | Options |
+|---|---|
+| Shape | Sine, Triangle, Saw, Square |
+| Rate | Free-running (Hz) or tempo-synced note length |
+| Depth | Modulation amount |
+| Target | Osc A Morph · Osc A Level · Osc A Ratio · Osc B Morph · Osc B Level · Osc B Ratio · Filter Cutoff · Filter Resonance · Delay Time · Delay Feedback · Delay Mix · Reverb Mix |
 
-### Method 3: Using Current Standalone in Car La
+### Delay
 
-While plugin formats are being set up, you can use the standalone version:
+Analog-style stereo delay:
 
-1. **Run standalone version:**
-   ```bash
-   ./Builds/LinuxMakefile/build/solv
-   ```
+- **Time** — delay time in ms (or tempo-synced note length)
+- **Feedback** — signal fed back into the delay line
+- **Mix** — wet/dry balance
+- **Mod Depth / Rate** — LFO modulation on delay time for chorus/widening
+- Slight stereo offset between left and right channels for width
 
-2. **In Carla:**
-   - Add → Other → JACK Application
-   - Connect MIDI inputs to the standalone app
-   - Route audio outputs in Carla patchbay
+### Reverb
 
-## Current Standalone Features
+Dual-mode reverb:
 
-✅ **FM Synthesis:**
-- 4 operators with independent level, ratio, and modulation
-- Cascaded FM algorithm (Op4→3→2→1)
-- 8-voice polyphony
+- **Algorithmic (Freeverb)** — Room Size, Damping, Stereo Width (early reflections), Decay Time, Mix
+- **Convolution** — load a custom IR file via the "Load IR" button; automatically switches to convolution mode
 
-✅ **Effects:**
-- Analog-style delay with modulation
-- Convolution reverb with algorithmic IR
+---
 
-✅ **Interface:**
-- 3-octave soft keyboard
-- Computer keyboard playing support
-- Real-time parameter control
-- Color-coded sections
+## Building
 
-✅ **MIDI:**
-- Accepts MIDI from hardware controllers
-- Internal keyboard state management
-- Channel 1 MIDI routing
+JUCE is expected at `~/JUCE`. Override with `-DJUCE_PATH=` if needed.
 
-## Next Steps for Full Plugin Support
+```bash
+# Configure (Debug)
+cmake -B build -DCMAKE_BUILD_TYPE=Debug
 
-1. **Complete PluginEditor.cpp** - Finalize the GUI setup code
-2. **Regenerate Build Files** - Use Projucer to create plugin build targets  
-3. **Test Plugin Formats:**
-   - VST: `~/.vst/solv.so`
-   - VST3: `~/.vst3/solv.vst3/`
-   - LV2: `~/.lv2/solv.lv2/`
-4. **Scan in Carla** - Refresh plugin list to detect SOLV
+# Build VST3 only
+make -C build solvwt_plugin_VST3 -j$(nproc)
+
+# Build LV2 only
+make -C build solvwt_plugin_LV2 -j$(nproc)
+
+# Build standalone application
+make -C build solvwt -j$(nproc)
+```
+
+## Installation
+
+After a Release build the plugin is automatically copied to:
+
+| Format | Destination |
+|---|---|
+| VST3 | `~/.vst3/solvwt_plugin.vst3` |
+| LV2 | `~/.lv2/solvwt_plugin.lv2` |
+
+Rescan in your DAW or host after installation (e.g. `carla --discover`).
+
+---
+
+## Loading in Carla
+
+1. Start Carla and click **Add Plugin**.
+2. Select the format (VST3 or LV2) and search for "Sølv Wavetable".
+3. Double-click to add it to the rack.
+4. Connect a MIDI source to the plugin's MIDI input and the audio outputs to your master bus.
+
+Alternatively, run the **standalone application** (`solvwt`) and route audio/MIDI via JACK.
+
+---
+
+## Interface Reference
+
+| Section | Controls |
+|---|---|
+| Title bar | Plugin name, stereo level meters, BPM slider, preset save/load |
+| Osc A / Osc B | Shape, Morph Target, Morph knob, Level, Ratio, Detune; CRT oscilloscope display |
+| Unison | Voice count, Spread |
+| Envelope | Attack, Decay, Sustain, Release sliders; ADSR visualisation; tempo-sync toggles |
+| Filter | Cutoff, Resonance, Enable toggle |
+| LFO | Shape, Rate, Depth, Tempo Sync, Note Length, Target |
+| Delay | Enable, Time, Feedback, Mix, Mod Depth, Mod Rate, Tempo Sync |
+| Reverb | Enable, Room Size, Damping, Width, Decay Time, Mix, Load IR |
+| Keyboard | 3-octave soft keyboard (C2–C5); `awsedftgyhujkolp;'` for computer keyboard input |
+
+---
 
 ## File Structure
 
 ```
 Source/
-├── FMVoice.h              - FM synthesis voice implementation
-├── SynthAudioEngine.h     - Complete synth engine with effects
-├── SoftKeyboard.h         - Virtual keyboard component
-├── MainComponent.h/cpp    - Standalone application GUI
-├── PluginProcessor.h/cpp  - Plugin audio processing
-├── PluginEditor.h         - Plugin GUI (ready for completion)
-└── Main.cpp               - Application entry point
-```
-
-## Building
-
-**Current Standalone:**
-```bash
-cd Builds/LinuxMakefile
-make CONFIG=Release -j$(nproc)
-./build/solv
-```
-
-**Future Plugin:**
-```bash
-# After Projucer regeneration
-make CONFIG=Release VST=1 VST3=1 LV2=1 -j$(nproc)
+├── WavetableVoice.h       - Wavetable data, oscillator & voice implementation
+├── WavetablePanel.h       - Per-oscillator control panel + CRT waveform display
+├── SynthAudioEngine.h     - Synth engine, analog delay, reverb
+├── SolvLFO.h              - LFO with tempo sync
+├── SyncUtils.h            - Note-length / BPM utilities
+├── ADSRDisplay.h          - Envelope visualisation widget
+├── LevelMeter.h           - Stereo peak meter widget
+├── SoftKeyboard.h         - On-screen MIDI keyboard
+├── SolvLookAndFeel.h/cpp  - Custom JUCE look & feel
+├── PresetManager.h        - XML preset save / load
+├── PluginProcessor.h/cpp  - JUCE AudioProcessor
+├── PluginEditor.h/cpp     - Plugin GUI
+├── MainComponent.h/cpp    - Standalone application component
+└── Main.cpp               - Standalone entry point
 ```
 
 ## Usage Tips
 
-- **Keyboard Shortcuts:** Use `awsedftgyhujkolp;'` for quick note entry
-- **Mouse Play:** Click keyboard keys or drag across them
-- **Parameter Changes:** All parameters update in real-time
-- **Effects:** Toggle delay/reverb with enable buttons
-- **MIDI:** Connect any MIDI controller for full keyboard range
-
-🎹 The synthesizer is fully functional as a standalone application and ready for plugin conversion!
+- **Morph sweep** — assign the LFO to "Osc A Morph" or "Osc B Morph" for animated timbres.
+- **Unison pads** — set Osc A to Super Saw with 5–7 unison voices and a moderate spread.
+- **Layer oscillators** — blend Osc A (e.g. Warm) and Osc B (e.g. Organ) at different levels for hybrid tones.
+- **IR reverb** — load a real room or hall IR to replace the algorithmic reverb; any WAV/AIFF file is accepted.
+- **Keyboard shortcuts** — use `awsedftgyhujkolp;'` mapped to white/black keys for quick note entry without a MIDI controller.

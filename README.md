@@ -1,6 +1,6 @@
-# Sølv FM
+r to# Sølv Wavetable
 
-A 4-operator FM synthesizer audio plugin built with [JUCE 8](https://juce.com).
+A dual-oscillator wavetable synthesizer audio plugin built with [JUCE 8](https://juce.com).
 
 **Formats:** VST3 · LV2  
 **Developer:** [Sølv Teknikk](https://github.com/solv-stoy-teknikk)
@@ -10,23 +10,28 @@ A 4-operator FM synthesizer audio plugin built with [JUCE 8](https://juce.com).
 ## Features
 
 ### Synthesis Engine
-- **4-operator FM synthesis** — per-operator level, frequency ratio, and modulation index
+- **Dual wavetable oscillators** (Osc A and Osc B) — independent shape, level, frequency ratio, and detune
+- **10 built-in wavetable shapes** — Sine, Triangle, Saw, Square, Pulse 25%, Super Saw, Organ, Digital, Warm, Harsh
+- **Wavetable morphing** — smoothly interpolate between any two shapes per oscillator
+- **Unison** — up to 7 stacked voices per oscillator with configurable spread (cents)
 - **8-voice polyphony**
 - **Per-voice ADSR** envelope with configurable attack, decay, sustain, and release
-- **State-variable filter** — lowpass/highpass/bandpass with resonance control
+- **State-variable filter** — lowpass with cutoff and resonance controls
 
 ### Modulation
 - **LFO** with four waveforms: Sine, Triangle, Saw, Square
 - **Tempo sync** — LFO rate lockable to DAW BPM with full note-length grid (1/32 to 8/1, including triplets and dotted values)
-- **LFO targets** — per-operator level/ratio/mod-index, filter cutoff/resonance, delay time/feedback/mix, reverb mix
+- **LFO targets** — Osc A/B morph/level/ratio, filter cutoff/resonance, delay time/feedback/mix, reverb mix
 
 ### Effects
-- **Analog-style stereo delay** — adjustable time, feedback, wet/dry mix, and LFO modulation for subtle chorus/widening
-- **Convolution reverb** — IR-based with wet/dry mix control
+- **Analog-style stereo delay** — adjustable time, feedback, wet/dry mix, and LFO modulation for subtle chorus/widening; tempo-syncable delay time
+- **Reverb** — algorithmic Freeverb (room size, damping, stereo width, decay time) with optional convolution mode via custom IR file loading
 
 ### Interface
 - **Custom look & feel** — Chakra Petch typeface, SVG knobs, and textured background
-- **Operator panels** — per-operator FM controls laid out as a matrix
+- **Wavetable oscillator panels** — per-oscillator shape selection, morph target, morph position, level, ratio, and detune
+- **CRT oscilloscope display** — phosphor-green waveform visualisation of the current (morphed) wavetable
+- **Unison panel** — voice count and spread controls
 - **ADSR display** — real-time visual envelope
 - **Stereo level meters** — peak output metering
 - **Soft keyboard** — 3-octave virtual keyboard (C2–C5) with mouse and computer-keyboard input
@@ -55,12 +60,12 @@ sudo apt install libfreetype-dev libx11-dev libxext-dev libxinerama-dev \
 
 ## Building
 
-JUCE is expected at `~/opt/JUCE`. Override with `-DJUCE_PATH=` if yours is elsewhere.
+JUCE is expected at `~/JUCE`. Override with `-DJUCE_PATH=` if yours is elsewhere.
 
 ```sh
 # Clone / enter the project
-git clone https://github.com/solv-stoy-teknikk/solv.git
-cd solv
+git clone https://github.com/solv-stoy-teknikk/solv-wavetable.git
+cd solv-wavetable
 
 # Configure
 cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -73,13 +78,13 @@ cmake --build build -j$(nproc)
 
 ```sh
 # VST3 plugin only
-cmake --build build --target solvfm_plugin_VST3 -j$(nproc)
+cmake --build build --target solvwt_plugin_VST3 -j$(nproc)
 
 # LV2 plugin only
-cmake --build build --target solvfm_plugin_LV2 -j$(nproc)
+cmake --build build --target solvwt_plugin_LV2 -j$(nproc)
 
 # Standalone application
-cmake --build build --target solvfm -j$(nproc)
+cmake --build build --target solvwt -j$(nproc)
 ```
 
 ### Debug build
@@ -97,16 +102,16 @@ After a Release build, the plugin is automatically copied to:
 
 | Format | Destination |
 |---|---|
-| VST3 | `~/.vst3/solvfm_plugin.vst3` |
-| LV2 | `~/.lv2/solvfm_plugin.lv2` |
+| VST3 | `~/.vst3/solvwt_plugin.vst3` |
+| LV2 | `~/.lv2/solvwt_plugin.lv2` |
 
 For a manual install:
 ```sh
 # VST3
-cp -r build/solvfm_plugin_artefacts/Release/VST3/solvfm_plugin.vst3 ~/.vst3/
+cp -r build/solvwt_plugin_artefacts/Release/VST3/solvwt_plugin.vst3 ~/.vst3/
 
 # LV2
-cp -r build/solvfm_plugin_artefacts/Release/LV2/solvfm_plugin.lv2 ~/.lv2/
+cp -r build/solvwt_plugin_artefacts/Release/LV2/solvwt_plugin.lv2 ~/.lv2/
 ```
 
 Then rescan plugins in your DAW or plugin host (e.g. `carla --discover`).
@@ -116,11 +121,12 @@ Then rescan plugins in your DAW or plugin host (e.g. `carla --discover`).
 ## Project Structure
 
 ```
-solv/
+solv-wavetable/
 ├── CMakeLists.txt          # CMake build definition
-├── solv.jucer              # Projucer project (legacy reference)
+├── solv-wavetable.jucer    # Projucer project (legacy reference)
 ├── Source/
-│   ├── FMVoice.h           # FM operator & voice
+│   ├── WavetableVoice.h    # Wavetable data, oscillator & voice
+│   ├── WavetablePanel.h    # Per-oscillator control panel + CRT display
 │   ├── SynthAudioEngine.h  # Engine: synth + delay + reverb
 │   ├── SolvLFO.h           # LFO with tempo sync
 │   ├── SyncUtils.h         # Note-length / BPM utilities
@@ -130,7 +136,6 @@ solv/
 │   ├── Main.cpp            # Standalone entry point
 │   ├── ADSRDisplay.h       # Envelope visualisation widget
 │   ├── LevelMeter.h        # Stereo peak meter widget
-│   ├── OperatorPanel.h     # Per-operator FM control panel
 │   ├── SoftKeyboard.h      # On-screen MIDI keyboard
 │   ├── SolvLookAndFeel.*   # Custom JUCE look & feel
 │   └── PresetManager.h     # XML preset save / load
